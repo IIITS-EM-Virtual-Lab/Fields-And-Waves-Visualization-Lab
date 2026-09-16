@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../store/store';
 import { FaUser, FaCog, FaUsers, FaTrash, FaUserShield, FaQuestionCircle, FaEdit, FaPlus, FaBars, FaTimes, FaRobot, FaCheck, FaTimes as FaX } from 'react-icons/fa';
 import axios from 'axios';
+import MathRenderer from '../components/MathRenderer';
 import './ProfilePage.css';
 
 import { API_BASE_URL } from '../config/api';
@@ -571,22 +572,26 @@ const ProfilePage = () => {
                     ) : (
                       /* ── View mode ── */
                       <div className="ai-card-view">
-                        <p className="ai-card-question">{card.question.question}</p>
+                        <p className="ai-card-question">
+                          <MathRenderer text={card.question.question} />
+                        </p>
                         <div className="ai-card-options">
                           {card.question.options.map((opt, oi) => (
                             <div
                               key={oi}
                               className={`ai-card-option ${opt === card.question.correctAnswer ? 'ai-option-correct' : ''}`}
                             >
-                              <span className="ai-option-letter">{String.fromCharCode(65 + oi)}.</span>
-                              {opt}
+                              <span className="ai-option-letter">{String.fromCharCode(65 + oi)}.</span>{' '}
+                              <span className="ai-option-text">
+                                <MathRenderer text={opt} />
+                              </span>
                               {opt === card.question.correctAnswer && <span className="ai-correct-mark"> ✓</span>}
                             </div>
                           ))}
                         </div>
                         {card.question.explanation && (
                           <div className="ai-card-explanation">
-                            <strong>Explanation:</strong> {card.question.explanation}
+                            <strong>Explanation:</strong> <MathRenderer text={card.question.explanation} />
                           </div>
                         )}
                       </div>
@@ -721,7 +726,9 @@ const ProfilePage = () => {
                         <span className="question-points">{question.points} points</span>
                         <span className="question-timer">⏱ {question.timeLimitSeconds ?? 120}s</span>
                       </div>
-                      <p className="question-text">{question.question}</p>
+                      <p className="question-text">
+                        <MathRenderer text={question.question} />
+                      </p>
                       {question.imageUrl && (
                         <div className="question-image">
                           <img src={question.imageUrl} alt="Question" />
@@ -736,7 +743,10 @@ const ProfilePage = () => {
                         <div className="question-options">
                           {question.options.map((option, index) => (
                             <div key={index} className="option">
-                              {String.fromCharCode(65 + index)}. {option}
+                              <span className="option-label">{String.fromCharCode(65 + index)}.</span>{' '}
+                              <span className="option-text">
+                                <MathRenderer text={option} />
+                              </span>
                             </div>
                           ))}
                         </div>

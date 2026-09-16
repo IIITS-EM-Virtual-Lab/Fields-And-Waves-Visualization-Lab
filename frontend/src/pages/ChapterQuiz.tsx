@@ -2,7 +2,9 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
-import { selectCurrentUser } from '../store/slices/authSlice';
+import { selectCurrentUser, selectCurrentToken } from '../store/slices/authSlice';
+import MathRenderer from '../components/MathRenderer';
+import SolutionExplanation from '../components/SolutionExplanation';
 import './ChapterQuiz.css';
 
 import { API_BASE_URL } from '../config/api';
@@ -404,7 +406,9 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
                 <span className={`review-diff-tag diff-${question.difficulty.toLowerCase()}`}>{question.difficulty}</span>
               </h4>
 
-              <p>{question.question}</p>
+              <p>
+                <MathRenderer text={question.question} />
+              </p>
               {question.imageUrl && <div className="question-image"><img src={question.imageUrl} alt="Question" /></div>}
 
               {question.type === 'MCQ' && question.options && (
@@ -417,7 +421,10 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
                     else if (isUserAnswer && !userAnswer.isCorrect) cls += ' user-incorrect';
                     return (
                       <div key={j} className={cls}>
-                        <span className="option-label">{String.fromCharCode(65 + j)}.</span> {opt}
+                        <span className="option-label">{String.fromCharCode(65 + j)}.</span>{' '}
+                        <span className="option-text">
+                          <MathRenderer text={opt} />
+                        </span>
                       </div>
                     );
                   })}
@@ -428,7 +435,10 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
                 <div className="skipped-indicator">
                   <strong>You skipped this question</strong>
                   <div className="review-option correct-answer" style={{ marginTop: 8 }}>
-                    <span className="option-label">✓</span> Correct answer: {correctAnswer}
+                    <span className="option-label">✓</span> Correct answer:{' '}
+                    <span className="option-text">
+                      <MathRenderer text={correctAnswer} />
+                    </span>
                   </div>
                 </div>
               )}
@@ -444,9 +454,7 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
               </div>
 
               {question.explanation && (
-                <div className="review-explanation">
-                  <strong>Explanation:</strong> {question.explanation}
-                </div>
+                <SolutionExplanation explanation={question.explanation} />
               )}
               {userAnswer && !userAnswer.isCorrect && (
                 renderAiTutorPanel(question, userAnswer.selectedAnswer)
@@ -567,7 +575,9 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
             {currentQuestion!.difficulty}
           </span>
 
-          <h3 className="question-text">{currentQuestion?.question}</h3>
+          <h3 className="question-text">
+            <MathRenderer text={currentQuestion?.question} />
+          </h3>
 
           {currentQuestion?.imageUrl && (
             <div className="question-image">
@@ -596,7 +606,10 @@ Explain why the student's answer is wrong or incomplete, why the correct answer 
                       checked={isSelected}
                       onChange={() => handleOptionSelect(opt)}
                     />
-                    <span className="option-label">{String.fromCharCode(65 + i)}.</span> {opt}
+                    <span className="option-label">{String.fromCharCode(65 + i)}.</span>{' '}
+                    <span className="option-text">
+                      <MathRenderer text={opt} />
+                    </span>
                   </label>
                 </div>
               );

@@ -5,6 +5,8 @@ import { apiClient } from "../config/api";
 import { FaChartBar, FaBullseye, FaMedal, FaTimes, FaFilter } from "react-icons/fa";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
+import MathRenderer from "../components/MathRenderer";
+import SolutionExplanation from "../components/SolutionExplanation";
 
 interface UserAnswer {
   questionId: string;
@@ -557,7 +559,7 @@ const UserDashboard = () => {
                       </div>
 
                       <p className="mb-4 lg:mb-6 text-gray-700 text-base lg:text-lg leading-relaxed">
-                        {question.question}
+                        <MathRenderer text={question.question} />
                       </p>
 
                       {question.imageUrl && (
@@ -585,7 +587,9 @@ const UserDashboard = () => {
                                     <span className="font-bold text-gray-700 mr-3 mt-0.5 sm:mt-0">
                                       {String.fromCharCode(65 + optIndex)}.
                                     </span>
-                                    <span className="text-gray-800 flex-1">{option}</span>
+                                    <span className="text-gray-800 flex-1">
+                                      <MathRenderer text={option} />
+                                    </span>
                                   </div>
                                   <div className="flex items-center space-x-2 ml-6 sm:ml-0">
                                     {isUserAnswer && (
@@ -607,7 +611,7 @@ const UserDashboard = () => {
                         <div className="mb-4 lg:mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg">
                           <p className="font-medium text-yellow-800">You skipped this question</p>
                           <p className="text-sm text-yellow-700 mt-1">
-                            Correct answer: <strong>{correctAnswer}</strong>
+                            Correct answer: <strong><MathRenderer text={typeof correctAnswer === 'string' ? correctAnswer : String(correctAnswer)} /></strong>
                           </p>
                         </div>
                       )}
@@ -629,9 +633,8 @@ const UserDashboard = () => {
 
                       {/* Explanation */}
                       {question.explanation && (
-                        <div className="mb-4 lg:mb-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
-                          <p className="font-semibold text-blue-800 mb-2">Explanation:</p>
-                          <p className="text-blue-700">{question.explanation}</p>
+                        <div className="mb-4 lg:mb-6">
+                          <SolutionExplanation explanation={question.explanation} />
                         </div>
                       )}
 
