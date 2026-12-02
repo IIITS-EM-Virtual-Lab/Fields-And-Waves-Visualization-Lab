@@ -18,7 +18,7 @@ const SmithChart = () => {
           INTERACTIVE DEMO
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex justify-center w-full">
           <SmithChartCalculator />
         </div>
       </div>

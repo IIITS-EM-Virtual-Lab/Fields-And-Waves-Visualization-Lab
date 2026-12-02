@@ -367,31 +367,32 @@ export default function SmithChartCalculator() {
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
       autosize: true,
+      height: 560,
       smith: {
         realaxis: {
           tickcolor: "#94a3b8",
           tickangle: 0,
           gridcolor: "#e2e8f0",
           linecolor: "#cbd5e1",
-          tickfont: { color: "#64748b" },
+          tickfont: { color: "#64748b", size: 10 },
         },
         imagaxis: {
           tickcolor: "#94a3b8",
           gridcolor: "#e2e8f0",
           linecolor: "#cbd5e1",
-          tickfont: { color: "#3b82f6" },
+          tickfont: { color: "#3b82f6", size: 10 },
         },
       },
-      margin: { l: 40, r: 40, t: 80, b: 40 },
+      margin: { l: 25, r: 25, t: 25, b: 70 },
       showlegend: true,
       legend: {
         orientation: "h",
         x: 0.5,
         xanchor: "center",
-        y: 1.2,
-        yanchor: "bottom",
-        font: { color: "#475569", size: 12 },
-        bgcolor: "rgba(255,255,255,0.8)",
+        y: -0.12,
+        yanchor: "top",
+        font: { color: "#475569", size: 11 },
+        bgcolor: "rgba(255,255,255,0.9)",
       },
     };
 
@@ -413,6 +414,18 @@ export default function SmithChartCalculator() {
       config,
     );
   }, [results, chartData, plotlyLoaded, chartMode]);
+
+  // Ensure Plotly dynamically resizes to fill container when container size changes
+  useEffect(() => {
+    if (!plotRef.current) return;
+    const observer = new ResizeObserver(() => {
+      if (plotRef.current && window.Plotly) {
+        window.Plotly.Plots.resize(plotRef.current);
+      }
+    });
+    observer.observe(plotRef.current);
+    return () => observer.disconnect();
+  }, [plotlyLoaded]);
 
   const handleInputChange =
     (setter: React.Dispatch<React.SetStateAction<string>>) =>
@@ -437,7 +450,7 @@ export default function SmithChartCalculator() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col md:flex-row gap-6">
+    <div className="w-full bg-slate-50 text-slate-900 font-sans p-4 md:p-6 rounded-2xl border border-slate-200 flex flex-col md:flex-row gap-6">
       <style>{`
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button { opacity: 1 !important; display: flex !important; }
@@ -781,31 +794,41 @@ export default function SmithChartCalculator() {
       </div>
 
       {/* Smith Chart */}
-      <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center min-h-[600px] relative">
+      <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-between min-h-[580px] relative p-5">
         {!plotlyLoaded && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10 rounded-2xl">
-            <Cpu className="w-10 h-10 text-blue-500 animate-pulse mb-4" />
-            <p className="text-slate-500 font-medium">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10 rounded-2xl">
+            <Cpu className="w-10 h-10 text-blue-500 animate-pulse mb-3" />
+            <p className="text-slate-600 font-medium text-sm">
               Loading Chart Engine...
             </p>
           </div>
         )}
 
-        <div className="flex flex-col items-center gap-3 mb-4">
-          <h2 className="text-lg font-semibold text-slate-700 text-center mt-2">
+        <div className="flex flex-col items-center gap-1 w-full mb-1">
+          <h2 className="text-base font-bold text-slate-800 text-center">
             {chartMode === "impedance"
               ? "Impedance Smith Chart (Z)"
               : "Admittance Smith Chart (Y)"}
           </h2>
+          <p className="text-xs text-slate-500 text-center">
+            {chartMode === "impedance"
+              ? "Normalized impedance circles (r = const) and reactance arcs (x = const)"
+              : "Normalized conductance circles (g = const) and susceptance arcs (b = const)"}
+          </p>
+        </div>
+
+        <div className="w-full flex justify-center items-center flex-1">
           <div
             ref={plotRef}
-            className="w-full max-w-[650px] aspect-square"
+            className="w-full h-[560px] max-w-[620px] mx-auto"
             style={{
               opacity: plotlyLoaded ? 1 : 0,
               transition: "opacity 0.3s ease-in-out",
             }}
           />
+        </div>
 
+        <div className="mt-2">
           <Button
             size="sm"
             onClick={() => {
@@ -822,7 +845,7 @@ export default function SmithChartCalculator() {
               }
             }}
           >
-            Download
+            Download Chart
           </Button>
         </div>
       </div>

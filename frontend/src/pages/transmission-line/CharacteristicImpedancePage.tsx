@@ -1,89 +1,105 @@
-import { BlockMath } from "react-katex";
-import DistributedModelSimulator from "../../components/DistributedModelSimulator";
-
-
-
+import { BlockMath, InlineMath } from "react-katex";
+import { Link } from "react-router-dom";
+import "katex/dist/katex.min.css";
+import CharacteristicImpedanceVisualization from "@/components/CharacteristicImpedanceVisualization";
 
 const CharacteristicImpedancePage = () => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col border-t border-slate-300">
-      {/* title */}
-      <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold uppercase text-center py-8 text-gray-900">
+      {/* Title */}
+      <div className="text-xl sm:text-2xl lg:text-3xl font-black uppercase text-center py-10 tracking-wide">
         Characteristic Impedance
       </div>
 
-      {/*  definition  */}
-      <div className="text-lg sm:text-xl font-bold text-gray-900 mt-6 mb-4">
-        Definition
-      </div>
-      <div className="text-sm sm:text-base lg:text-lg leading-relaxed mb-6">
-        The characteristic impedance of a transmission line is defined as the
-        ratio of the positively traveling voltage wave to the current wave at
-        any point on the line.
+      {/* Interactive Demo */}
+      <div className="pb-12">
+        <div className="text-xl font-black uppercase text-center py-6">
+          INTERACTIVE DEMO
+        </div>
+
+        <div className="flex justify-center">
+          <CharacteristicImpedanceVisualization />
+        </div>
       </div>
 
-      <div className="overflow-x-auto mb-6">
-        <div className="min-w-[200px] text-center text-lg sm:text-xl lg:text-2xl">
+      {/* 1 Definition */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 sm:p-8 mb-10 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-black mb-4">
+          1. Definition
+        </h2>
+
+        <p className="mb-4">
+          The characteristic impedance of a transmission line is defined as the
+          ratio of the positively traveling voltage wave to the current wave at
+          any point on the line:
+        </p>
+
+        <div className="flex justify-center my-4">
           <BlockMath math="Z_0 = \frac{V^{+}}{I^{+}}" />
         </div>
       </div>
 
-      {/* general expression  */}
-      <div className="text-lg sm:text-xl font-bold text-gray-900 mt-8 mb-4">
-        General Expression
-      </div>
-      <div className="text-sm sm:text-base lg:text-lg leading-relaxed mb-6">
-        For a transmission line characterized by distributed parameters
-        resistance <b>R</b>, inductance <b>L</b>, conductance <b>G</b>, and
-        capacitance <b>C</b>, the characteristic impedance is given by:
-      </div>
+      {/* 2 General Expression */}
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-10 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-black mb-4">
+          2. General Expression
+        </h2>
 
-      <div className="overflow-x-auto mb-6">
-        <div className="min-w-[350px] text-center text-lg sm:text-xl lg:text-2xl">
+        <p className="mb-4">
+          For a transmission line characterized by distributed parameters
+          resistance <InlineMath math="R" />, inductance{" "}
+          <InlineMath math="L" />, conductance <InlineMath math="G" />, and
+          capacitance <InlineMath math="C" />, the characteristic impedance is
+          given by:
+        </p>
+
+        <div className="flex justify-center my-4">
           <BlockMath math="Z_0 = \sqrt{\frac{R + j\omega L}{G + j\omega C}} = R_0 + jX_0" />
         </div>
       </div>
 
-      {/* physical interpretation */}
-      <div className="text-lg sm:text-xl font-bold text-gray-900 mt-8 mb-4">
-        Physical Interpretation
-      </div>
-      <div className="text-sm sm:text-base lg:text-lg leading-relaxed mb-6">
-        Characteristic impedance represents the impedance that a transmission
-        line presents to a travelling wave. If the line is terminated in a load
-        equal to <b>Z₀</b>, no reflections occur and all the incident power is
-        absorbed by the load.
+      {/* 3 Physical Interpretation */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 sm:p-8 mb-10 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-black mb-4">
+          3. Physical Interpretation
+        </h2>
+
+        <p className="mb-4">
+          Characteristic impedance represents the impedance that a transmission
+          line presents to a travelling wave. If the line is terminated in a load
+          equal to <InlineMath math="Z_0" />, no reflections occur and all the
+          incident power is absorbed by the load.
+        </p>
       </div>
 
-      {/*  matching */}
-      <div className="text-lg sm:text-xl font-bold text-gray-900 mt-8 mb-4">
-        Impedance Matching
-      </div>
-      <div className="text-sm sm:text-base lg:text-lg leading-relaxed mb-6">
-        When the load impedance{" "}
-        <b>
-          Z<sub>L</sub>
-        </b>{" "}
-        is equal to the characteristic impedance <b>Z₀</b>, the transmission
-        line is said to be matched. In this case, the reflected wave is zero.
-      </div>
+      {/* 4 Impedance Matching */}
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-10 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-black mb-4">
+          4. Impedance Matching
+        </h2>
 
-      <div className="overflow-x-auto mb-6">
-        <div className="min-w-[200px] text-center text-lg sm:text-xl lg:text-2xl">
-          <BlockMath math="Z_L = Z_0 \Rightarrow \Gamma = 0" />
+        <p className="mb-4">
+          When the load impedance <InlineMath math="Z_L" /> is equal to the
+          characteristic impedance <InlineMath math="Z_0" />, the transmission
+          line is said to be matched. In this case, the reflected wave is zero:
+        </p>
+
+        <div className="flex justify-center my-4">
+          <BlockMath math="Z_L = Z_0 \implies \Gamma = 0" />
         </div>
       </div>
 
-      {/* table */}
+      {/* 5 Transmission Line Characteristics */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 sm:p-8 mb-10 shadow-sm">
+        <h2 className="text-lg sm:text-xl font-black mb-4">
+          5. Transmission Line Characteristics
+        </h2>
 
-      <div className="text-lg sm:text-xl font-bold text-gray-900 mt-10 mb-4">
-        Transmission Line Characteristics
-      </div>
-
-      <div className="overflow-x-auto mt-10 mb-10">
-        <div className="min-w-[700px] text-center text-lg sm:text-xl lg:text-2xl">
-          <BlockMath
-            math={`
+        <div className="overflow-x-auto my-4">
+          <div className="min-w-[650px] text-center text-base sm:text-lg">
+            <BlockMath
+              math={`
+                \\def\\arraystretch{2.2}
                 \\begin{array}{|c|c|c|}
                 \\hline
                 \\textbf{Case} 
@@ -103,15 +119,11 @@ const CharacteristicImpedancePage = () => {
                 & \\sqrt{\\dfrac{L}{C}} + j0 \\\\
                 \\hline
                 \\end{array}
-                `}
-          />
+              `}
+            />
+          </div>
         </div>
       </div>
-
-      <DistributedModelSimulator />
-      
-     
-
     </div>
   );
 };

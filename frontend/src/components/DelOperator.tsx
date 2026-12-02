@@ -64,7 +64,7 @@ function partialDerivative(
 
 export default function DelOperator() {
   const [scalarField, setScalarField] = useState("x^2 + y^2 + z^2");
-  const [vectorField, setVectorField] = useState(["y", "x", "0"]);
+  const [vectorField, setVectorField] = useState(["-y", "x", "z"]);
 
   // Point state as strings to allow smooth typing
   const [pxStr, setPxStr] = useState("1");
@@ -147,11 +147,11 @@ export default function DelOperator() {
   const formatNum = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : "0.00");
 
   return (
-    <div className="flex flex-col items-center gap-4 p-4 w-full">
-      {/* 3D Canvas Box matching theme */}
+    <div className="flex flex-col items-center gap-4 p-4">
+      {/* 3D Canvas Box */}
       <div
-        className="relative overflow-hidden rounded-lg border-2 border-blue-600 bg-gray-50 w-full max-w-[800px]"
-        style={{ height: 500, zIndex: 0 }}
+        className="relative overflow-hidden rounded-lg border-2 border-blue-600 bg-gray-50"
+        style={{ height: 500, width: 800, zIndex: 0 }}
       >
         <CanvasControlsToolbar
           interactionMode={interactionMode}
@@ -163,7 +163,7 @@ export default function DelOperator() {
 
         <Canvas
           style={{ height: "100%", width: "100%" }}
-          camera={{ position: [3, 2, 6], fov: 50 }}
+          camera={{ position: [2, 4, 9], fov: 50 }}
         >
           <ambientLight intensity={0.6} />
           <pointLight position={[10, 10, 10]} intensity={0.8} />
@@ -230,8 +230,8 @@ export default function DelOperator() {
         </Canvas>
       </div>
 
-      {/* Axis & Element Legend */}
-      <div className="flex flex-wrap justify-center items-center gap-6 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium w-full max-w-[800px]">
+      {/* Axis & Vector Legend Bar */}
+      <div className="flex flex-wrap justify-center items-center gap-8 py-3 bg-gray-50 border-t text-sm font-medium w-full">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-red-500"></span>
           <span>X-axis</span>

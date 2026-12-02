@@ -250,31 +250,32 @@ export default function QuarterWaveTransformerVisualization() {
         paper_bgcolor: "#ffffff",
         plot_bgcolor: "#ffffff",
         autosize: true,
-        margin: { l: 40, r: 40, t: 80, b: 40 },
+        height: 560,
+        margin: { l: 25, r: 25, t: 25, b: 70 },
         smith: {
           realaxis: {
             tickcolor: "#94a3b8",
             tickangle: 0,
             gridcolor: "#e2e8f0",
             linecolor: "#cbd5e1",
-            tickfont: { color: "#64748b" },
+            tickfont: { color: "#64748b", size: 10 },
           },
           imagaxis: {
             tickcolor: "#94a3b8",
             gridcolor: "#e2e8f0",
             linecolor: "#cbd5e1",
-            tickfont: { color: "#3b82f6" },
+            tickfont: { color: "#3b82f6", size: 10 },
           },
         },
         showlegend: true,
         legend: {
-          orientation: "v",
+          orientation: "h",
           x: 0.5,
           xanchor: "center",
-          y: 1.3,
+          y: -0.12,
           yanchor: "top",
-          font: { color: "#475569", size: 14 },
-          bgcolor: "rgba(255,255,255,0)",
+          font: { color: "#475569", size: 11 },
+          bgcolor: "rgba(255,255,255,0.9)",
         },
       };
 
@@ -385,34 +386,49 @@ export default function QuarterWaveTransformerVisualization() {
     }
   }, [results, plotlyLoaded, z0, zL]);
 
+  // Ensure Plotly dynamically resizes to fill container when container size changes
+  useEffect(() => {
+    if (!plotRef.current) return;
+    const observer = new ResizeObserver(() => {
+      if (plotRef.current && window.Plotly) {
+        window.Plotly.Plots.resize(plotRef.current);
+      }
+      if (freqPlotRef.current && window.Plotly) {
+        window.Plotly.Plots.resize(freqPlotRef.current);
+      }
+    });
+    observer.observe(plotRef.current);
+    return () => observer.disconnect();
+  }, [plotlyLoaded]);
+
   const handleInputChange =
     (setter: React.Dispatch<React.SetStateAction<string>>) =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setter(e.target.value);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col gap-6">
+    <div className="w-full bg-slate-50 text-slate-900 font-sans p-4 md:p-6 rounded-2xl border border-slate-200 flex flex-col gap-6">
       <style>{`
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button { opacity: 1 !important; display: flex !important; }
       `}</style>
 
       {/* TOP SECTION: Split Layout with Matching Heights */}
-      <div className="flex flex-col md:flex-row gap-6 items-stretch">
+      <div className="flex flex-col lg:flex-row gap-6 items-stretch">
         {/* LEFT COLUMN: Controls & Analysis */}
-        <div className="w-full md:w-96 flex flex-col gap-6">
+        <div className="w-full lg:w-[380px] flex flex-col gap-6 shrink-0">
           {/* Parameters Card */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-2">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-1">
               <Settings2 className="w-5 h-5 text-slate-400" />
-              <h2 className="text-lg font-semibold text-slate-800">
+              <h2 className="text-base font-bold text-slate-800">
                 Parameters
               </h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                   Main Line (Z<sub>0</sub>)
                 </label>
                 <div className="relative">
@@ -420,16 +436,16 @@ export default function QuarterWaveTransformerVisualization() {
                     type="number"
                     value={z0}
                     onChange={handleInputChange(setZ0)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-4 pr-12 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-10 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
                   />
-                  <span className="absolute right-4 top-2 text-slate-400 pointer-events-none">
+                  <span className="absolute right-3 top-2 text-sm text-slate-400 pointer-events-none">
                     Ω
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                   Load (Z<sub>L</sub>)
                 </label>
                 <div className="relative">
@@ -437,9 +453,9 @@ export default function QuarterWaveTransformerVisualization() {
                     type="number"
                     value={zL}
                     onChange={handleInputChange(setZL)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-4 pr-12 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-10 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
                   />
-                  <span className="absolute right-4 top-2 text-slate-400 pointer-events-none">
+                  <span className="absolute right-3 top-2 text-sm text-slate-400 pointer-events-none">
                     Ω
                   </span>
                 </div>
@@ -448,43 +464,43 @@ export default function QuarterWaveTransformerVisualization() {
           </div>
 
           {/* Analysis Card */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 flex-1">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-2">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 flex-1">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-1">
               <Activity className="w-5 h-5 text-slate-400" />
-              <h2 className="text-lg font-semibold text-slate-800">Analysis</h2>
+              <h2 className="text-base font-bold text-slate-800">Analysis</h2>
             </div>
 
-            <div className="space-y-3">
-              <div className="flex justify-between items-center bg-blue-50/50 p-3 rounded-lg border border-blue-100">
-                <span className="text-slate-600 text-sm">
-                  Req. Transformer (Z<sub>0</sub>')
+            <div className="space-y-2.5">
+              <div className="flex justify-between items-center bg-blue-50/70 p-3 rounded-lg border border-blue-100">
+                <span className="text-slate-600 text-xs font-medium">
+                  Req. Transformer (Z₀&apos;)
                 </span>
-                <span className="font-mono text-blue-600 font-bold">
+                <span className="font-mono text-blue-700 font-bold text-sm">
                   {results.z0Prime.toFixed(2)} Ω
                 </span>
               </div>
 
-              <div className="flex justify-between items-center bg-red-50/50 p-3 rounded-lg border border-red-100">
-                <span className="text-slate-600 text-sm">
+              <div className="flex justify-between items-center bg-red-50/70 p-3 rounded-lg border border-red-100">
+                <span className="text-slate-600 text-xs font-medium">
                   Normalized Load (z<sub>L</sub>)
                 </span>
-                <span className="font-mono text-red-600 font-medium">
+                <span className="font-mono text-red-700 font-semibold text-sm">
                   {results.zLNorm.toFixed(3)}
                 </span>
               </div>
 
               <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-600 text-sm">
+                <span className="text-slate-600 text-xs font-medium">
                   Mismatch Refl. (Γ)
                 </span>
-                <span className="font-mono text-emerald-600 font-medium">
+                <span className="font-mono text-emerald-700 font-semibold text-sm">
                   {Math.abs(results.gammaMismatch).toFixed(3)}
                 </span>
               </div>
 
               <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-600 text-sm">Mismatch VSWR</span>
-                <span className="font-mono text-slate-900 font-medium">
+                <span className="text-slate-600 text-xs font-medium">Mismatch VSWR</span>
+                <span className="font-mono text-slate-900 font-bold text-sm">
                   {results.vswrMismatch === Infinity
                     ? "∞"
                     : results.vswrMismatch.toFixed(2)}{" "}
@@ -496,23 +512,29 @@ export default function QuarterWaveTransformerVisualization() {
         </div>
 
         {/* RIGHT COLUMN: Smith Chart */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center min-h-[600px] relative p-6">
+        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-between min-h-[580px] relative p-5">
           {!plotlyLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10 rounded-2xl">
-              <Cpu className="w-10 h-10 text-blue-500 animate-pulse mb-4" />
-              <p className="text-slate-500 font-medium">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10 rounded-2xl">
+              <Cpu className="w-10 h-10 text-blue-500 animate-pulse mb-3" />
+              <p className="text-slate-600 font-medium text-sm">
                 Loading Chart Engine...
               </p>
             </div>
           )}
 
-          <div className="flex flex-col items-center gap-3 w-full">
-            <h2 className="text-lg font-semibold text-slate-700 text-center mt-2">
+          <div className="text-center w-full mb-1">
+            <h2 className="text-base font-bold text-slate-800">
               Smith Chart Visualization
             </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Transformation trajectory from normalized load to matched center (z = 1)
+            </p>
+          </div>
+
+          <div className="w-full flex justify-center items-center flex-1">
             <div
               ref={plotRef}
-              className="w-full max-w-[650px] aspect-square"
+              className="w-full h-[560px] max-w-[620px] mx-auto"
               style={{
                 opacity: plotlyLoaded ? 1 : 0,
                 transition: "opacity 0.3s ease-in-out",

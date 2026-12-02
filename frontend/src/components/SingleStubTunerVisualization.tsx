@@ -220,26 +220,25 @@ export default function App() {
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
       autosize: true,
-      margin: { l: 40, r: 40, t: 80, b: 40 },
+      height: 560,
+      margin: { l: 25, r: 25, t: 25, b: 70 },
       smith: {
-        realaxis: { tickcolor: "#94a3b8", gridcolor: "#e2e8f0", linecolor: "#cbd5e1", tickangle: 0, },
-        imagaxis: { tickcolor: "#94a3b8", gridcolor: "#e2e8f0", linecolor: "#cbd5e1" },
+        realaxis: { tickcolor: "#94a3b8", gridcolor: "#e2e8f0", linecolor: "#cbd5e1", tickangle: 0, tickfont: { size: 10 } },
+        imagaxis: { tickcolor: "#94a3b8", gridcolor: "#e2e8f0", linecolor: "#cbd5e1", tickfont: { size: 10 } },
       },
       showlegend: true,
       legend: {
-      orientation: "h",          // Set to horizontal
-      entrywidth: 150,           // Adjust this value to control column spacing
-      entrywidthmode: "pixels",  // Forces each legend item to take up specific width
-      x: 0.5,
-      xanchor: "center",
-      y: 1.20,                   // Adjusted to move legend slightly closer to the title
-      yanchor: "top",
-      font: { color: "#475569", size: 12 },
-      bgcolor: "rgba(255,255,255,0)",
-        },
+        orientation: "h",
+        x: 0.5,
+        xanchor: "center",
+        y: -0.12,
+        yanchor: "top",
+        font: { color: "#475569", size: 11 },
+        bgcolor: "rgba(255,255,255,0.9)",
+      },
     };
 
-  const config = { responsive: true, displayModeBar: false };
+    const config = { responsive: true, displayModeBar: false };
     window.Plotly.newPlot(
       plotRef.current,
       plotData as unknown as PlotlyType.Data[],
@@ -247,6 +246,18 @@ export default function App() {
       config
     );
   }, [results, plotlyLoaded]);
+
+  // Ensure Plotly dynamically resizes to fill container when container size changes
+  useEffect(() => {
+    if (!plotRef.current) return;
+    const observer = new ResizeObserver(() => {
+      if (plotRef.current && window.Plotly) {
+        window.Plotly.Plots.resize(plotRef.current);
+      }
+    });
+    observer.observe(plotRef.current);
+    return () => observer.disconnect();
+  }, [plotlyLoaded]);
 
   const handleInputChange =
     (setter: React.Dispatch<React.SetStateAction<string>>) =>
@@ -258,45 +269,73 @@ export default function App() {
   const schematicL = (results.sol1.l / 0.5) * 60;  
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8 flex flex-col gap-6">
+    <div className="w-full bg-slate-50 text-slate-900 font-sans p-4 md:p-6 rounded-2xl border border-slate-200 flex flex-col gap-6">
       <style>{`
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button { opacity: 1 !important; display: flex !important; }
       `}</style>
 
-      <div className="flex flex-col xl:flex-row gap-6 items-stretch">
+      {/* TOP: Two-column responsive layout for Parameters and Smith Chart */}
+      <div className="flex flex-col lg:flex-row gap-6 items-stretch">
         
-        {/* LEFT COLUMN: Controls & Analysis */}
-        <div className="w-full xl:w-[450px] flex flex-col gap-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-2">
+        {/* LEFT COLUMN: Controls & Solutions */}
+        <div className="w-full lg:w-[380px] flex flex-col gap-6 shrink-0">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-1">
               <Settings2 className="w-5 h-5 text-slate-400" />
-              <h2 className="text-lg font-semibold text-slate-800">Parameters</h2>
+              <h2 className="text-base font-bold text-slate-800">Parameters</h2>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">Characteristic Imp. (Z<sub>0</sub>)</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  Characteristic Imp. (Z<sub>0</sub>)
+                </label>
                 <div className="relative">
-                  <input type="number" value={z0} onChange={handleInputChange(setZ0)} className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-4 pr-12 py-2 focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
-                  <span className="absolute right-4 top-2 text-slate-400">Ω</span>
+                  <input
+                    type="number"
+                    value={z0}
+                    onChange={handleInputChange(setZ0)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-10 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                  />
+                  <span className="absolute right-3 top-2 text-sm text-slate-400 pointer-events-none">Ω</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-600 mb-1">Load R<sub>L</sub></label>
-                  <input type="number" value={rL} onChange={handleInputChange(setRL)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Load R<sub>L</sub>
+                  </label>
+                  <input
+                    type="number"
+                    value={rL}
+                    onChange={handleInputChange(setRL)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-600 mb-1">Load X<sub>L</sub></label>
-                  <input type="number" value={xL} onChange={handleInputChange(setXL)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" />
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Load X<sub>L</sub>
+                  </label>
+                  <input
+                    type="number"
+                    value={xL}
+                    onChange={handleInputChange(setXL)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                  />
                 </div>
               </div>
 
               <div className="pt-2 border-t border-slate-100">
-                <label className="block text-sm font-medium text-slate-600 mb-1">Stub Termination</label>
-                <select value={stubType} onChange={(e) => setStubType(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 transition-all">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  Stub Termination
+                </label>
+                <select
+                  value={stubType}
+                  onChange={(e) => setStubType(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 transition-all cursor-pointer"
+                >
                   <option value="short">Shorted Stub</option>
                   <option value="open">Open Stub</option>
                 </select>
@@ -305,30 +344,32 @@ export default function App() {
           </div>
 
           {/* Analysis Card */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 flex-1">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-2">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 flex-1">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-2 mb-1">
               <Activity className="w-5 h-5 text-slate-400" />
-              <h2 className="text-lg font-semibold text-slate-800">Tuning Solutions</h2>
+              <h2 className="text-base font-bold text-slate-800">Tuning Solutions</h2>
             </div>
 
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               {/* Solution 1 */}
-              <div className="flex flex-col gap-3">
-                <h3 className="font-semibold text-slate-700 flex items-center gap-2 text-sm px-1">
-                  <span className="w-2 h-2 rounded-full bg-yellow-500"></span> Solution 1
+              <div className="flex flex-col gap-2.5">
+                <h3 className="font-semibold text-slate-700 flex items-center gap-2 text-xs uppercase tracking-wider">
+                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-500"></span> Solution 1
                 </h3>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-slate-600 text-sm">Norm. Admittance y(d₁)</span>
-                    <span className="font-mono text-slate-800 text-sm">1 {results.sol1.y_d_i >= 0 ? "+" : "-"} j{Math.abs(results.sol1.y_d_i).toFixed(3)}</span>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                    <span className="text-slate-600 text-xs">Norm. y(d₁)</span>
+                    <span className="font-mono text-slate-800 text-xs font-semibold">
+                      1 {results.sol1.y_d_i >= 0 ? "+" : "-"} j{Math.abs(results.sol1.y_d_i).toFixed(3)}
+                    </span>
                   </div>
-                  <div className="flex justify-between items-center bg-emerald-50/50 p-3 rounded-lg border border-emerald-100">
-                    <span className="text-emerald-700 text-sm font-medium">Distance (d)</span>
-                    <span className="font-mono text-emerald-700 font-bold">{results.sol1.d.toFixed(4)} λ</span>
+                  <div className="flex justify-between items-center bg-emerald-50/70 px-3 py-2 rounded-lg border border-emerald-100">
+                    <span className="text-emerald-700 text-xs font-medium">Distance (d)</span>
+                    <span className="font-mono text-emerald-800 font-bold text-xs">{results.sol1.d.toFixed(4)} λ</span>
                   </div>
-                  <div className="flex justify-between items-center bg-blue-50/50 p-3 rounded-lg border border-blue-100">
-                    <span className="text-blue-700 text-sm font-medium">Stub Length (l)</span>
-                    <span className="font-mono text-blue-700 font-bold">{results.sol1.l.toFixed(4)} λ</span>
+                  <div className="flex justify-between items-center bg-blue-50/70 px-3 py-2 rounded-lg border border-blue-100">
+                    <span className="text-blue-700 text-xs font-medium">Stub Length (l)</span>
+                    <span className="font-mono text-blue-800 font-bold text-xs">{results.sol1.l.toFixed(4)} λ</span>
                   </div>
                 </div>
               </div>
@@ -336,22 +377,24 @@ export default function App() {
               <div className="w-full h-px bg-slate-100"></div>
 
               {/* Solution 2 */}
-              <div className="flex flex-col gap-3">
-                <h3 className="font-semibold text-slate-700 flex items-center gap-2 text-sm px-1">
-                  <span className="w-2 h-2 rounded-full bg-purple-500"></span> Solution 2
+              <div className="flex flex-col gap-2.5">
+                <h3 className="font-semibold text-slate-700 flex items-center gap-2 text-xs uppercase tracking-wider">
+                  <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Solution 2
                 </h3>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-slate-600 text-sm">Norm. Admittance y(d₂)</span>
-                    <span className="font-mono text-slate-800 text-sm">1 {results.sol2.y_d_i >= 0 ? "+" : "-"} j{Math.abs(results.sol2.y_d_i).toFixed(3)}</span>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                    <span className="text-slate-600 text-xs">Norm. y(d₂)</span>
+                    <span className="font-mono text-slate-800 text-xs font-semibold">
+                      1 {results.sol2.y_d_i >= 0 ? "+" : "-"} j{Math.abs(results.sol2.y_d_i).toFixed(3)}
+                    </span>
                   </div>
-                  <div className="flex justify-between items-center bg-emerald-50/50 p-3 rounded-lg border border-emerald-100">
-                    <span className="text-emerald-700 text-sm font-medium">Distance (d)</span>
-                    <span className="font-mono text-emerald-700 font-bold">{results.sol2.d.toFixed(4)} λ</span>
+                  <div className="flex justify-between items-center bg-emerald-50/70 px-3 py-2 rounded-lg border border-emerald-100">
+                    <span className="text-emerald-700 text-xs font-medium">Distance (d)</span>
+                    <span className="font-mono text-emerald-800 font-bold text-xs">{results.sol2.d.toFixed(4)} λ</span>
                   </div>
-                  <div className="flex justify-between items-center bg-blue-50/50 p-3 rounded-lg border border-blue-100">
-                    <span className="text-blue-700 text-sm font-medium">Stub Length (l)</span>
-                    <span className="font-mono text-blue-700 font-bold">{results.sol2.l.toFixed(4)} λ</span>
+                  <div className="flex justify-between items-center bg-blue-50/70 px-3 py-2 rounded-lg border border-blue-100">
+                    <span className="text-blue-700 text-xs font-medium">Stub Length (l)</span>
+                    <span className="font-mono text-blue-800 font-bold text-xs">{results.sol2.l.toFixed(4)} λ</span>
                   </div>
                 </div>
               </div>
@@ -359,74 +402,83 @@ export default function App() {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Smith Chart & Circuit Schematic */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center min-h-[600px] relative p-6 gap-8">
+        {/* RIGHT COLUMN: Smith Chart */}
+        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-between min-h-[580px] relative p-5">
           {!plotlyLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-10 rounded-2xl">
-              <Cpu className="w-10 h-10 text-emerald-500 animate-pulse mb-4" />
-              <p className="text-slate-500 font-medium">Loading Chart Engine...</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10 rounded-2xl">
+              <Cpu className="w-10 h-10 text-emerald-500 animate-pulse mb-3" />
+              <p className="text-slate-600 font-medium text-sm">Loading Chart Engine...</p>
             </div>
           )}
 
-          {/* Smith Chart */}
-          <div className="flex flex-col items-center gap-1 w-full">
-            <h2 className="text-lg font-semibold text-slate-700 text-center mt-2">
+          {/* Chart Header */}
+          <div className="text-center w-full mb-1">
+            <h2 className="text-base font-bold text-slate-800">
               Admittance Smith Chart View
             </h2>
-            <p className="text-center text-xs text-slate-500 mb-1">
-              (Impedance grid where the left red circle acts as g=1)
+            <p className="text-xs text-slate-500 mt-0.5">
+              (Impedance grid where the rotated red circle represents normalized conductance g = 1)
             </p>
+          </div>
+
+          {/* Chart Plot Container with dynamic width */}
+          <div className="w-full flex justify-center items-center flex-1">
             <div
               ref={plotRef}
-              className="w-full max-w-[550px] aspect-square"
+              className="w-full h-[560px] max-w-[620px] mx-auto"
               style={{
                 opacity: plotlyLoaded ? 1 : 0,
                 transition: "opacity 0.3s ease-in-out",
               }}
             />
           </div>
+        </div>
+      </div>
 
-          <div className="w-full h-px bg-slate-100"></div>
+      {/* FULL-WIDTH CIRCUIT SCHEMATIC CARD */}
+      <div className="w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col items-center">
+        <div className="text-center mb-3">
+          <h3 className="text-base font-bold text-slate-800">Circuit Schematic</h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Transmission line geometry showing stub distance{" "}
+            <span className="font-mono text-emerald-700 font-semibold">d = {results.sol1.d.toFixed(4)} λ</span>{" "}
+            and stub length{" "}
+            <span className="font-mono text-blue-700 font-semibold">l = {results.sol1.l.toFixed(4)} λ</span>{" "}
+            (Solution 1)
+          </p>
+        </div>
 
-          {/* Circuit Schematic */}
-          <div className="w-full flex flex-col items-center">
-            <div className="flex flex-col items-center mb-4">
-              <h3 className="text-slate-800 font-bold text-center">Circuit Schematic</h3>
-            </div>
+        <div className="w-full flex items-center justify-center max-w-xl mx-auto py-2">
+          <svg viewBox="0 0 500 160" className="w-full h-auto">
+            {/* Main Line */}
+            <line x1="20" y1="40" x2="420" y2="40" stroke="#64748b" strokeWidth="2.5" />
+            <line x1="20" y1="80" x2="420" y2="80" stroke="#64748b" strokeWidth="2.5" />
+            <text x="60" y="55" fill="#475569" fontSize="14" fontStyle="italic">Z<tspan dy="3" fontSize="10">0</tspan></text>
             
-            <div className="w-full flex items-center justify-center">
-              <svg viewBox="0 0 500 160" className="w-full h-auto max-w-2xl mx-auto">
-                {/* Main Line */}
-                <line x1="20" y1="40" x2="420" y2="40" stroke="#64748b" strokeWidth="2.5" />
-                <line x1="20" y1="80" x2="420" y2="80" stroke="#64748b" strokeWidth="2.5" />
-                <text x="60" y="55" fill="#475569" fontSize="14" fontStyle="italic">Z<tspan dy="3" fontSize="10">0</tspan></text>
-                
-                {/* Load */}
-                <rect x="420" y="20" width="24" height="80" fill="#f8fafc" stroke="#334155" strokeWidth="2.5" rx="3" />
-                <text x="465" y="65" fill="#0f172a" fontSize="16" fontStyle="italic" fontWeight="bold">Z<tspan dy="4" fontSize="12">L</tspan></text>
-                
-                {/* Stub Attachment */}
-                <g transform={`translate(${420 - schematicD}, 0)`}>
-                  <line x1="0" y1="40" x2="0" y2={80 + schematicL} stroke="#3b82f6" strokeWidth="2.5" />
-                  <line x1="20" y1="80" x2="20" y2={80 + schematicL} stroke="#3b82f6" strokeWidth="2.5" />
-                  
-                  {stubType === "short" ? (
-                    <line x1="0" y1={80 + schematicL} x2="20" y2={80 + schematicL} stroke="#1d4ed8" strokeWidth="3" />
-                  ) : (
-                    <line x1="0" y1={80 + schematicL} x2="20" y2={80 + schematicL} stroke="transparent" strokeWidth="3" />
-                  )}
-                  
-                  <text x="35" y={80 + schematicL/2} fill="#3b82f6" fontSize="14" fontStyle="italic">l</text>
-                </g>
+            {/* Load */}
+            <rect x="420" y="20" width="24" height="80" fill="#f8fafc" stroke="#334155" strokeWidth="2.5" rx="3" />
+            <text x="465" y="65" fill="#0f172a" fontSize="16" fontStyle="italic" fontWeight="bold">Z<tspan dy="4" fontSize="12">L</tspan></text>
+            
+            {/* Stub Attachment */}
+            <g transform={`translate(${420 - schematicD}, 0)`}>
+              <line x1="0" y1="40" x2="0" y2={80 + schematicL} stroke="#3b82f6" strokeWidth="2.5" />
+              <line x1="20" y1="80" x2="20" y2={80 + schematicL} stroke="#3b82f6" strokeWidth="2.5" />
+              
+              {stubType === "short" ? (
+                <line x1="0" y1={80 + schematicL} x2="20" y2={80 + schematicL} stroke="#1d4ed8" strokeWidth="3" />
+              ) : (
+                <line x1="0" y1={80 + schematicL} x2="20" y2={80 + schematicL} stroke="transparent" strokeWidth="3" />
+              )}
+              
+              <text x="35" y={80 + schematicL/2} fill="#3b82f6" fontSize="14" fontStyle="italic">l</text>
+            </g>
 
-                {/* Distance Dimension 'd' */}
-                <line x1={420 - schematicD} y1="100" x2="420" y2="100" stroke="#94a3b8" strokeWidth="1.5" />
-                <line x1={420 - schematicD} y1="95" x2={420 - schematicD} y2="105" stroke="#94a3b8" strokeWidth="1.5" />
-                <line x1="420" y1="95" x2="420" y2="105" stroke="#94a3b8" strokeWidth="1.5" />
-                <text x={420 - schematicD/2} y="115" fill="#64748b" fontSize="14" textAnchor="middle" fontStyle="italic">d</text>
-              </svg>
-            </div>
-          </div>
+            {/* Distance Dimension 'd' */}
+            <line x1={420 - schematicD} y1="100" x2="420" y2="100" stroke="#94a3b8" strokeWidth="1.5" />
+            <line x1={420 - schematicD} y1="95" x2={420 - schematicD} y2="105" stroke="#94a3b8" strokeWidth="1.5" />
+            <line x1="420" y1="95" x2="420" y2="105" stroke="#94a3b8" strokeWidth="1.5" />
+            <text x={420 - schematicD/2} y="115" fill="#64748b" fontSize="14" textAnchor="middle" fontStyle="italic">d</text>
+          </svg>
         </div>
       </div>
     </div>
