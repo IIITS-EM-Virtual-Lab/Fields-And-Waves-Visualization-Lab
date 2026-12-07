@@ -468,17 +468,17 @@ export default function MicrowaveAmplifierDesignVisualization() {
              <h2 className="text-base font-semibold text-slate-800 mb-4">Power Gains</h2>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl">
-                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Operating (G)</div>
+                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Power Gain (G)</div>
                   <div className="font-mono text-xl font-medium text-slate-800 mb-1">{results.GainOp > 0 ? (10 * Math.log10(results.GainOp)).toFixed(2) : "--"} <span className="text-sm text-slate-500 font-sans font-normal">dB</span></div>
                   <div className="text-[11px] text-slate-400 mt-2 leading-tight">Depends on ΓL.<br/>Independent of ΓS.</div>
                 </div>
                 <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl">
-                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Available (GA)</div>
+                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Available Power Gain (GA)</div>
                   <div className="font-mono text-xl font-medium text-slate-800 mb-1">{results.GainAv > 0 ? (10 * Math.log10(results.GainAv)).toFixed(2) : "--"} <span className="text-sm text-slate-500 font-sans font-normal">dB</span></div>
                   <div className="text-[11px] text-slate-400 mt-2 leading-tight">Depends on ΓS.<br/>Independent of ΓL.</div>
                 </div>
                 <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl">
-                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Transducer (GT)</div>
+                  <div className="text-[13px] text-slate-500 mb-1 font-semibold">Transducer Power Gain (GT)</div>
                   <div className="font-mono text-xl font-medium text-slate-800 mb-1">{results.GainTr > 0 ? (10 * Math.log10(results.GainTr)).toFixed(2) : "--"} <span className="text-sm text-slate-500 font-sans font-normal">dB</span></div>
                   <div className="text-[11px] text-slate-400 mt-2 leading-tight">Actual gain delivered to load.</div>
                 </div>

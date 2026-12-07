@@ -70,7 +70,7 @@ const MicrowaveAmplifierDesign = () => {
         <div className="space-y-4 my-6">
           <div className="p-5 bg-blue-50/60 border border-blue-200 rounded-xl">
             <h3 className="font-bold text-blue-900 mb-1">
-              1. Operating Power Gain (<InlineMath math="G" />)
+              1. Power Gain (<InlineMath math="G" />)
             </h3>
             <p className="text-sm text-slate-700 mb-2 leading-relaxed">
               The ratio of power delivered to the load (<InlineMath math="P_L" />) to power delivered to the amplifier input (<InlineMath math="P_{in}" />). Notice that <InlineMath math="G" /> is <strong>independent of <InlineMath math="\Gamma_S" /></strong>, but depends heavily on the load termination <InlineMath math="\Gamma_L" />:
