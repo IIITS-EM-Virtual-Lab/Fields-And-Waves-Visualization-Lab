@@ -119,7 +119,23 @@ export const calculateDerivedValues = (
   const omega = calculateOmega(f);
 
   // -----------------------------
-  
+  // LOSSLESS CASE (R = 0, G = 0)
+  // -----------------------------
+  if (lossless || (R === 0 && G === 0)) {
+    const Z0 = C > 0 ? complex(Math.sqrt(L / C), 0) : complex(0, 0);
+    const alpha = 0;
+    const beta = omega * Math.sqrt(L * C);
+    const vp = beta !== 0 ? omega / beta : 0;
+    const wavelength = beta !== 0 ? (2 * Math.PI) / beta : 0;
+
+    return {
+      Z0,
+      alpha,
+      beta,
+      vp,
+      wavelength,
+    };
+  }
 
   // -----------------------------
   // GENERAL LOSSY CASE
