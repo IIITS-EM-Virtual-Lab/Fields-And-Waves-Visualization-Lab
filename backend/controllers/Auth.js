@@ -346,20 +346,18 @@ exports.handleGoogleCallback = async (req, res) => {
   frontendUrl = frontendUrl.replace(/\/$/, '');
 
   try {
-    const { code, state } = req.query;
+    const { code, error: oauthError } = req.query;
+
+    if (oauthError === 'access_denied') {
+      return res.redirect(`${frontendUrl}/login?error=OAuthCancelled`);
+    }
+
+    if (oauthError) {
+      return res.redirect(`${frontendUrl}/login?error=GoogleAuthFailed`);
+    }
 
     if (!code) {
       return res.redirect(`${frontendUrl}/login?error=NoCode`);
-    }
-
-    let action = 'login';
-    if (state) {
-      try {
-        const decodedState = JSON.parse(Buffer.from(state, 'base64url').toString('utf8'));
-        if (decodedState.action === 'signup') action = 'signup';
-      } catch (stateErr) {
-        console.warn('Could not parse OAuth state, defaulting action to login');
-      }
     }
 
     const client = new OAuth2Client(
@@ -369,59 +367,97 @@ exports.handleGoogleCallback = async (req, res) => {
     );
 
     const { tokens } = await client.getToken(code);
-    client.setCredentials(tokens);
+    if (!tokens || !tokens.id_token) {
+      return res.redirect(`${frontendUrl}/login?error=InvalidToken`);
+    }
 
-    const response = await client.request({
-      url: 'https://www.googleapis.com/oauth2/v3/userinfo'
-    });
+    let payload;
+    try {
+      const ticket = await client.verifyIdToken({
+        idToken: tokens.id_token,
+        audience: process.env.GOOGLE_CLIENT_ID
+      });
+      payload = ticket.getPayload();
+    } catch (tokenErr) {
+      console.error('Google ID token verification failed:', tokenErr.message);
+      return res.redirect(`${frontendUrl}/login?error=InvalidToken`);
+    }
 
-    const { sub, email, name, picture } = response.data;
+    if (!payload) {
+      return res.redirect(`${frontendUrl}/login?error=InvalidToken`);
+    }
+
+    const { sub, email, email_verified, name, picture } = payload;
+    if (!sub || !email || email_verified !== true) {
+      console.warn('Google auth rejected: missing or unverified email');
+      return res.redirect(`${frontendUrl}/login?error=UnverifiedEmail`);
+    }
+
     const normalizedEmail = normalizeEmail(email);
 
     // 1. Look for user by Google Provider ID (sub) or verified email
-    let user = null;
-    if (sub) {
-      user = await User.findOne({ googleId: sub });
-    }
+    let user = await User.findOne({ googleId: sub });
     if (!user) {
       user = await findUserByEmail(normalizedEmail);
     }
 
-    // 2. Account exists
+    // 2. Existing user
     if (user) {
-      // Check if account was deleted
       if (user.isDeleted) {
         console.log('Deleted user attempted Google login:', normalizedEmail);
         return res.redirect(`${frontendUrl}/login?error=AccountDeleted`);
       }
 
-      // Link googleId if missing
-      if (!user.googleId && sub) {
+      if (user.googleId && user.googleId !== sub) {
+        console.warn('Google account mismatch for email:', normalizedEmail);
+        return res.redirect(`${frontendUrl}/login?error=AccountMismatch`);
+      }
+
+      // Securely link googleId to an existing email/password account only after
+      // verified email confirmation, while preserving isGoogleUser & password login.
+      if (!user.googleId) {
         user.googleId = sub;
-        user.isGoogleUser = true;
-        if (picture && !user.profilePicture) user.profilePicture = picture;
+        if (picture && !user.profilePicture) {
+          user.profilePicture = picture;
+        }
         await user.save();
       }
 
       console.log('Existing user logged in via Google:', normalizedEmail);
     } else {
-      // 3. User does not exist in application database
-      if (action === 'login') {
-        // Enforce application policy: do NOT silently register users on login attempt
-        console.log('Unregistered Google user attempted to log in:', normalizedEmail);
-        return res.redirect(`${frontendUrl}/login?error=AccountNotFound`);
-      }
+      // 3. New user: automatically register and log in (combined Sign-Up / Sign-In)
+      const displayName = name && name.trim().length >= 2 ? name.trim() : 'Google User';
+      try {
+        user = await User.create({
+          name: displayName,
+          email: normalizedEmail,
+          googleId: sub,
+          profilePicture: picture,
+          isGoogleUser: true,
+          isAdmin: false
+        });
+        console.log('New Google user registered:', normalizedEmail);
 
-      // Action is signup: create new application user
-      user = await User.create({
-        name: name || 'Google User',
-        email: normalizedEmail,
-        googleId: sub,
-        profilePicture: picture,
-        isGoogleUser: true,
-        isAdmin: false
-      });
-      console.log('New Google user registered:', normalizedEmail);
+        sendWelcomeEmail(user.email, user.name).catch((e) =>
+          console.warn('Welcome email background error:', e.message)
+        );
+      } catch (createErr) {
+        // Handle concurrent Google OAuth requests racing to create the same user
+        if (createErr && createErr.code === 11000) {
+          user = (await User.findOne({ googleId: sub })) || (await findUserByEmail(normalizedEmail));
+          if (!user) {
+            throw createErr;
+          }
+          if (user.isDeleted) {
+            return res.redirect(`${frontendUrl}/login?error=AccountDeleted`);
+          }
+          if (user.googleId && user.googleId !== sub) {
+            return res.redirect(`${frontendUrl}/login?error=AccountMismatch`);
+          }
+        } else {
+          throw createErr;
+        }
+      }
     }
 
     // 4. Issue secure HttpOnly cookie - DO NOT expose JWT in URL query parameters!

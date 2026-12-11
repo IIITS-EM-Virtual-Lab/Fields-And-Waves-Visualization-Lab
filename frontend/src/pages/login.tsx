@@ -52,12 +52,16 @@ const Login: React.FC = () => {
 
     if (error) {
       let errorText = 'Google sign-in failed. Please try again.';
-      if (error === 'AccountNotFound') {
-        errorText = 'No account found with this Google email. Please register on the Sign Up page first.';
-      } else if (error === 'AccountDeleted') {
+      if (error === 'AccountDeleted') {
         errorText = 'This account has been deactivated or deleted. Please contact support.';
-      } else if (error === 'NoCode') {
+      } else if (error === 'NoCode' || error === 'OAuthCancelled') {
         errorText = 'Google authentication was cancelled.';
+      } else if (error === 'UnverifiedEmail') {
+        errorText = 'Your Google email address is missing or not verified. Please verify it with Google and try again.';
+      } else if (error === 'InvalidToken') {
+        errorText = 'Google authentication token is invalid or expired. Please try again.';
+      } else if (error === 'AccountMismatch') {
+        errorText = 'This email is already linked to a different Google account.';
       }
       setServerMessage({ type: 'error', text: errorText });
       window.history.replaceState({}, '', window.location.pathname);
