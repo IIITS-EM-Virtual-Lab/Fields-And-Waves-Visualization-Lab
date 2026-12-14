@@ -7,12 +7,14 @@ const getCookieOptions = (req) => {
   const secure = process.env.COOKIE_SECURE !== undefined
     ? process.env.COOKIE_SECURE === 'true'
     : isProduction;
+  const domain = process.env.COOKIE_DOMAIN || undefined;
 
   return {
     httpOnly: true, 
     secure,
     sameSite,
     path: '/',
+    ...(domain ? { domain } : {}),
     maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
   };
 };
@@ -22,12 +24,14 @@ const getClearCookieOptions = () => {
   const secure = process.env.COOKIE_SECURE !== undefined
     ? process.env.COOKIE_SECURE === 'true'
     : isProduction;
+  const domain = process.env.COOKIE_DOMAIN || undefined;
 
   return {
     httpOnly: true,
     secure,
     sameSite,
-    path: '/'
+    path: '/',
+    ...(domain ? { domain } : {})
   };
 };
 
